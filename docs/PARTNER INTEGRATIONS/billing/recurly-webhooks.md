@@ -135,9 +135,33 @@ Engage automatically supports the following two Recurly webhook events as custom
 
 To enable tracking for these custom goals, make sure you've subscribed to the relevant events (`subscription.canceled` and `billing_info.updated`) in the Recurly webhook endpoint configuration (Step 2, item 3).
 
+### Supported webhook events for custom goals
+
+Goal increments are driven by the JSON webhook's `object_type.event_type` pair. The table below lists every object type Engage can resolve to an end user for goal tracking:
+
+<table class="rp-gw-table">
+  <tr class="rp-thead-row"><td>Object type</td><td>Goal increments</td><td>How the user is resolved</td></tr>
+  <tr><td><code>account</code>, <code>billing_info</code>, <code>shipping_address</code></td><td>All event types</td><td>Directly from the <code>account_code</code> in the payload</td></tr>
+  <tr><td><code>subscription</code> — including <code>pause.scheduled</code>, <code>pause.modified</code>, <code>pause.canceled</code>, <code>renewal.skipped</code>, <code>mandate.inactive</code>, <code>low_balance</code>, and the <code>renewal.*</code> prerenewal reminders</td><td>All event types</td><td>Via the subscription referenced by the webhook</td></tr>
+  <tr><td><code>payment</code> — <code>scheduled</code>, <code>processing</code>, <code>succeeded</code>, <code>failed</code>, <code>refunded</code>, <code>voided</code>, <code>authorized</code>, <code>transaction_status_updated</code></td><td>All event types</td><td>Via the transaction referenced by the webhook</td></tr>
+  <tr><td><code>invoice</code>, <code>charge_invoice</code>, <code>credit_invoice</code>, <code>dunning_event</code></td><td>All event types</td><td>Via the invoice number referenced by the webhook</td></tr>
+  <tr><td><code>credit_payment</code> — <code>created</code>, <code>voided</code></td><td>Both event types</td><td>Via the credit payment referenced by the webhook</td></tr>
+  <tr><td><code>usage</code> — <code>created</code></td><td>Created events</td><td>Via the subscription UUID referenced by the webhook</td></tr>
+  <tr><td><code>item</code>, <code>external_subscription</code>, <code>gift_card</code>, <code>incorrect_account_notice</code></td><td>None</td><td>Acknowledged without error, but no goal increment occurs</td></tr>
+</table>
+
+### Custom goals and profile updates support different event sets
+
+Engage processes each JSON webhook on two independent tracks:
+
+1. **User profile updates** (subscription, plan, billing, and payment traits) are refreshed only by account, subscription, and invoice-family events — `account.*`, `subscription.*`, `invoice.*`, `charge_invoice.*`, and `credit_invoice.*`.
+2. **Custom goal increments** support the broader set of events in the table above — for example, a `payment.failed` webhook updates nothing in the user's profile, but can increment a custom goal.
+
+Configure your endpoint's event subscriptions accordingly: profile trait sync needs subscription and invoice events, while goal tracking can use any event type in the table above. A goal increment only fires when a usage tracker's label exactly matches the webhook's `object_type.event_type`.
+
 ## Advanced usage and custom goals
 
-To implement additional Recurly events as custom goals beyond the default two, create usage trackers in Engage with the proper label attributes. These labels must match the Recurly webhook payload, using the convention `object_type.event_type`. Learn more about <a href="https://docs.recurly.com/recurly-engage/docs/usage-tracking-1#/" target="_blank">usage tracking</a>.
+To implement additional Recurly events as custom goals beyond the default two, create usage trackers in Engage with the proper label attributes. These labels must match the Recurly webhook payload, using the convention `object_type.event_type` — see the supported event table above for the full list. Learn more about <a href="https://docs.recurly.com/recurly-engage/docs/usage-tracking-1#/" target="_blank">usage tracking</a>.
 
 1. Navigate to **Settings > Usage Tracking > +Add New Tracker**.
 2. Create a new custom tracker by adding the name, label (be sure to match the Recurly webhook payload), and description of the tracker. Make sure the tracker type is set to "Custom".
