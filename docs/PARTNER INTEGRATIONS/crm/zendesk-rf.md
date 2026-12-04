@@ -80,7 +80,7 @@ The connection uses OAuth: you approve access once, and Recurly Engage receives 
    * **Unique identifier:** choose an identifier such as `recurly_engage` (must be unique within your Zendesk instance — you will paste this into Recurly Engage later)
    * **Redirect URL:** enter the Redirect URL provided by your Recurly contact, exactly as given (it looks like `https://sapi.redfast.com/apps/<your-app-id>/zendesk/auth`)
    * If your Zendesk shows a **Client kind** option, select **Confidential**.
-   * If the form lets you restrict **Allowed scopes**, either leave scopes unrestricted or include `read` and `write`.
+   * If the form lets you restrict **Allowed scopes**, either leave scopes unrestricted or include `tickets:read`, `tickets:write`, `users:read`, and `users:write`. Recurly Engage requests exactly these four scopes; a narrower set causes the connection to fail with an `invalid_scope` error.
 4. Save the client. Zendesk shows a **client secret** — copy it now and keep it handy (you will paste it into Recurly Engage in Step 2). Also note the **Unique identifier** you chose.
 
 **Step 2 — Enter the credentials in Recurly Engage**
@@ -150,6 +150,7 @@ Provide the following settings (existing connections only):
   <tr><td>"Invalid or expired OAuth state" after approving</td><td>The connection attempt timed out (valid for 10 minutes). Click <strong>Connect with Zendesk</strong> again and approve promptly.</td></tr>
   <tr><td>Zendesk shows an error about the redirect URL</td><td>The Redirect URL registered on the OAuth client must match the URL provided by Recurly exactly, including <code>https://</code> and the path. Re-copy it from your Recurly contact.</td></tr>
   <tr><td>"Zendesk OAuth client is not registered"</td><td>The client identifier and secret were not saved in the Connectors dialog before clicking Connect. Complete Step 2 of Path A.</td></tr>
+  <tr><td>Connection fails with an <code>invalid_scope</code> error</td><td>The OAuth client's <strong>Allowed scopes</strong> in Zendesk Admin Center do not include every scope Recurly Engage requests. Edit the client (<strong>Apps and integrations → APIs → OAuth Clients</strong>) and either clear <strong>Allowed scopes</strong> or include <code>tickets:read</code>, <code>tickets:write</code>, <code>users:read</code>, and <code>users:write</code>, then connect again.</td></tr>
   <tr><td>Dialog shows the connection as expired</td><td>The OAuth token could not be refreshed (e.g. the client was revoked in Zendesk). Re-click <strong>Connect with Zendesk</strong> to re-authorize.</td></tr>
   <tr><td>Connected, but ticket actions fail</td><td>Confirm the authorizing user has the Zendesk permissions the actions require (e.g. agent/admin rights to create tickets).</td></tr>
 </table>
@@ -157,7 +158,7 @@ Provide the following settings (existing connections only):
 ## Security notes
 
 <ul class="rp-list">
-  <li>Recurly Engage acts on your Zendesk instance through an OAuth token scoped to <code>read</code> and <code>write</code> on your Zendesk API, with a refresh token so the connection stays active without repeated approvals.</li>
+  <li>Recurly Engage acts on your Zendesk instance through an OAuth token scoped to <code>tickets:read</code>, <code>tickets:write</code>, <code>users:read</code>, and <code>users:write</code> on your Zendesk API — the minimum access needed for the supported actions (creating, updating, and deleting tickets, and suspending/restoring users) — with a refresh token so the connection stays active without repeated approvals. Tokens also inherit the Zendesk permissions of the admin account that approved the connection.</li>
   <li>Tokens are stored encrypted in Recurly's secrets infrastructure and are never displayed in the product.</li>
   <li>You can revoke access at any time from either side (see <em>Managing or removing access</em> above); revoking immediately stops all Recurly Engage Zendesk actions.</li>
 </ul>
