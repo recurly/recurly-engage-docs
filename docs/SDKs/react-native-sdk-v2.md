@@ -64,6 +64,13 @@ The Recurly Engage React Native SDK provides:
 * Hooks and components for displaying modal prompts and inline prompts
 * APIs for reporting user interactions (impression, goal, decline, dismiss, timeout, holdout)
 
+### Available prompt types
+
+- Modal&#x20;
+- Bottom banner
+- Interstitial
+- Inline (horizontal banner)
+
 ## Install the SDK
 
 The SDK is published on the public npm registry. No registry configuration or authentication token is required.
