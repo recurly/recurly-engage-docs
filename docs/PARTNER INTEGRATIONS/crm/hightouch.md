@@ -21,7 +21,7 @@ metadata:
 
 # Definition
 
-<div class="rp-definition">The Hightouch integration syncs user data from your data warehouse to Recurly Engage. It uses a Hightouch HTTP Request destination that sends each user's attributes to the Recurly Engage Ingest API.</div>
+<div class="rp-definition">The Hightouch integration syncs user data from your data warehouse to Recurly Engage. It uses a Hightouch HTTP Request destination that sends each user's attributes to the Recurly Engage Ingest API. <a href="https://docs.hightouch.com/destinations/recurly-engage">Learn more from Hightouch</a>.</div> 
 
 # Key benefits
 
